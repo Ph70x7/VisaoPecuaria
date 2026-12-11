@@ -1,0 +1,12 @@
+# storage versionado (banco SQLite e fotos de demonstração) — só temporários do SQLite ficam fora
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite-journal
+/vendor/
+/.env
+/.venv/
+/ai/__pycache__/
+/ai/models/*.pt
+/.verificacao/
+/work/
+*.pyc

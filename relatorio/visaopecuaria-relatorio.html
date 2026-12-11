@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>VisãoPecuaria — Relatório de Mudanças e Protótipo</title>
+<style>
+  @page { size: A4; margin: 2cm 2cm 2.2cm 2cm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Times New Roman", Times, serif; font-size: 12pt; line-height: 1.5; color: #111; margin: 0; }
+  .capa { text-align: center; page-break-after: always; padding-top: 1.2cm; }
+  .capa p { text-align: center; }
+  .capa img.brasao { width: 3.1cm; }
+  .capa .inst { font-size: 13pt; font-weight: bold; margin-top: 0.5cm; line-height: 1.45; }
+  .capa .evento { font-size: 17pt; font-weight: bold; margin-top: 2.6cm; line-height: 1.35; }
+  .capa .titulo { font-size: 24pt; font-weight: bold; margin-top: 1.1cm; letter-spacing: 0.02em; }
+  .capa .subtitulo { font-size: 13pt; margin-top: 0.45cm; }
+  .capa .grupo { margin-top: 2.2cm; font-size: 12.5pt; line-height: 1.6; }
+  .capa .grupo strong { display: block; margin-bottom: 0.25cm; }
+  .capa .local { margin-top: 2.4cm; font-weight: bold; font-size: 13pt; line-height: 1.5; }
+  h1 { font-size: 15pt; margin: 0.9em 0 0.45em; page-break-after: avoid; }
+  h2 { font-size: 13pt; margin: 1.1em 0 0.4em; page-break-after: avoid; }
+  p { text-align: justify; margin: 0 0 0.65em; }
+  ul, ol { margin: 0 0 0.8em; padding-left: 1.1em; }
+  li { margin-bottom: 0.3em; text-align: justify; }
+  figure { margin: 0.7em 0 1em; page-break-inside: avoid; text-align: center; }
+  figure img { width: 100%; border: 1px solid #c9c9c9; }
+  figcaption { font-size: 10pt; text-align: center; margin-top: 0.35em; color: #222; }
+  table { border-collapse: collapse; width: 100%; margin: 0.6em 0 1em; font-size: 10.5pt; }
+  th, td { border: 1px solid #888; padding: 5px 8px; vertical-align: top; }
+  th { background: #e8e8e8; text-align: left; }
+  .resumo { border-top: 2px solid #111; border-bottom: 2px solid #111; padding: 0.8em 0; margin-bottom: 1em; }
+  .palavras { font-size: 11pt; }
+  .sumario p { margin-bottom: 0.25em; }
+  .nota { font-size: 10.5pt; color: #333; }
+</style>
+</head>
+<body>
+
+<!-- CAPA -->
+<section class="capa">
+  <img class="brasao" src="prints/brasao-uepa.png" alt="Brasão da Universidade do Estado do Pará">
+  <p class="inst">Universidade do Estado do Pará — Campus XXIII<br>Parauapebas | Bacharelado em Engenharia de Software</p>
+  <p class="evento">MARATONA DE PROGRAMAÇÃO<br>INOVA CARAJÁS</p>
+  <p class="titulo">VISÃOPECUARIA</p>
+  <p class="subtitulo">Monitoramento visual e identificação de bovinos</p>
+  <p class="grupo"><strong>Grupo 05</strong>
+    ANA LETÍCIA SILVA GOMES<br>
+    CLEMILTON RIBEIRO DA COSTA JUNIOR<br>
+    HIGOR PARENTE DE SOUSA<br>
+    MIKAELY RODRIGUES DA SILVA<br>
+    PAULO HEITOR GONÇALVES DA SILVA
+  </p>
+  <p class="local">Parauapebas — PA<br>2026</p>
+</section>
+
+<div class="resumo">
+  <p><strong>Resumo</strong> — Este relatório apresenta a nova etapa de desenvolvimento do protótipo
+  anteriormente apresentado como AgroVigia, agora denominado <strong>VisãoPecuaria</strong>. Foram implementadas
+  uma nova identidade visual com painel redesenhado, a simplificação do menu com sincronização automática e,
+  principalmente, a reorganização do fluxo de alertas: a aba <strong>Alertas</strong> passou a funcionar também
+  <em>offline</em>, reunindo a ficha do boi, a foto e o vídeo do que a inteligência artificial achou de estranho,
+  as fotos de referência e a comparação feita no próprio aparelho a partir da foto tirada pelo fazendeiro.
+  Ao comparar, o produtor pode criar um novo alerta, que é enviado automaticamente ao servidor quando a
+  conexão retorna. O relatório descreve as mudanças, a arquitetura, os dados fictícios utilizados nos testes,
+  os resultados obtidos e as limitações atuais.</p>
+  <p class="palavras"><strong>Palavras-chave:</strong> monitoramento visual; bovinos; alertas offline; identificação individual; PWA.</p>
+</div>
+
+<div class="sumario">
+  <h1>Sumário</h1>
+  <p>1. Mudança de nome e contexto</p>
+  <p>2. Problema e oportunidade</p>
+  <p>3. Objetivo e público</p>
+  <p>4. Nova identidade visual e painel do rebanho</p>
+  <p>5. Menu simplificado e sincronização automática</p>
+  <p>6. Alertas offline na própria aba Alertas</p>
+  <p>7. Comparação no aparelho e criação de alerta</p>
+  <p>8. Propriedade, setores e câmeras</p>
+  <p>9. Arquitetura e tecnologias</p>
+  <p>10. Dados fictícios utilizados nos testes</p>
+  <p>11. Testes realizados e resultados</p>
+  <p>12. Limitações atuais</p>
+  <p>13. Próximos passos</p>
+  <p>Conclusão</p>
+</div>
+
+<h1>1. Mudança de nome e contexto</h1>
+<p>O projeto anteriormente apresentado como <strong>AgroVigia</strong> — sistema de monitoramento visual e
+identificação de bovinos originado da proposta de um diário digital do rebanho — passou a se chamar
+<strong>VisãoPecuaria</strong>. A mudança de nome acompanhou uma nova etapa de desenvolvimento do protótipo,
+na qual a interface foi refeita e o fluxo de campo foi simplificado: em vez de telas separadas para preparar
+material offline e analisar fotos, o produtor passou a resolver tudo dentro da aba <strong>Alertas</strong>.</p>
+<p>O VisãoPecuaria continua sendo uma proposta acadêmica em desenvolvimento. O cadastro individual, o
+histórico de manejo e os alertas funcionam; a identificação visual individual é experimental e a análise de
+ferimentos permanece em laboratório de simulação, sem validade clínica. Nenhuma função experimental é
+apresentada como diagnóstico.</p>
+
+<h1>2. Problema e oportunidade</h1>
+<p>Acompanhar individualmente animais distribuídos em uma propriedade pode exigir tempo e deslocamento.
+Em rebanhos numerosos ou áreas extensas, uma alteração visível pode passar despercebida até a próxima
+inspeção. A proposta parte da hipótese de que imagens coletadas em pontos de passagem — como bebedouros e
+corredores — combinadas com um sistema de alertas, podem ajudar a equipe a organizar a observação e a
+identificar onde conferir uma possível ocorrência, sem exigir acompanhamento contínuo das gravações.</p>
+<p>A utilidade dessa ideia precisa ser confirmada com produtores e profissionais locais: é necessário entender
+onde os animais passam, como são identificados, quais dificuldades realmente ocorrem e se há energia,
+comunicação e equipamentos disponíveis. O sistema é uma ferramenta de apoio à rotina da propriedade e aos
+profissionais responsáveis pelo cuidado dos animais; a ausência de registro em câmera não comprova
+desaparecimento, doença ou qualquer outra situação, pois uma câmera observa apenas parte do pasto.</p>
+
+<h1>3. Objetivo e público</h1>
+<p><strong>Objetivo geral:</strong> propor um sistema acessível que utilize câmeras e inteligência artificial para
+apoiar a identificação de bovinos e a observação de possíveis ferimentos, permitindo consultar alertas e
+conferir registros pelo celular, inclusive sem internet no campo.</p>
+<p><strong>Objetivos específicos:</strong> detectar bovinos em imagens; criar e consultar registros visuais;
+pesquisar a identificação individual; estudar o reconhecimento de possíveis ferimentos; informar a última
+câmera e o horário da observação; permitir confirmação pelo usuário e manter os dados disponíveis offline.
+O público inicial compreende pequenos produtores, trabalhadores do manejo e profissionais que acompanham
+o rebanho, com possibilidade de expansão para propriedades maiores.</p>
+
+<h1>4. Nova identidade visual e painel do rebanho</h1>
+<p>A interface foi completamente refeita a partir de uma referência de dashboard moderno: moldura arredondada
+sobre fundo cinza, barra lateral verde-escura com navegação agrupada (“Navegação” e “Ferramentas”), item
+ativo destacado em formato de pílula, área de conta local no rodapé da barra lateral e painel de conteúdo
+claro com cartões arredondados, sombras suaves e botões em formato de pílula. O novo desenho foi aplicado
+a todas as páginas (animais, manejo, alertas, propriedade, identificação, configurações), preservando as
+funcionalidades existentes.</p>
+<p>O painel inicial passou a reunir, em uma única tela, os indicadores mais relevantes da propriedade:
+total de cabeças informado pelo produtor, cobertura de fichas individuais (animais cadastrados ÷ total
+informado, em medidor semicircular), animais com foto de referência, manejos registrados por tipo
+(vacinação, tratamento e pesagem), distribuição de imagens por setor com mapa ilustrativo dos pastos e
+índice de pendências aguardando conferência. Os dados fictícios de demonstração usados nas telas deste
+relatório são descritos na seção 10.</p>
+
+<figure>
+  <img src="prints/01-painel-recorte.jpg" alt="Painel do rebanho do VisãoPecuaria">
+  <figcaption>Figura 1 — Painel do rebanho: nova identidade visual, total informado (120), 86 animais cadastrados,
+  16 alertas pendentes, cobertura de 72%, manejos por tipo e setores com mapa ilustrativo.
+  Fonte: captura de tela do protótipo VisãoPecuaria.</figcaption>
+</figure>
+
+<h1>5. Menu simplificado e sincronização automática</h1>
+<p>Foram removidos do menu lateral os itens <strong>“Analisar foto com IA”</strong> e <strong>“Modo offline”</strong>.
+A contagem pontual de bovinos em uma foto avulsa deixou de ser uma tela separada; a análise de imagens passou
+a acontecer dentro do fluxo de câmeras e de alertas. Da mesma forma, não há mais uma aba manual de modo
+offline: a sincronização é <strong>automática</strong> — ao abrir a aba Alertas com conexão, ao retornar a
+conexão e periodicamente enquanto a tela está aberta, o aparelho baixa os pacotes de alerta e envia os
+registros criados no campo, sem nenhum botão de sincronização.</p>
+<p>As páginas técnicas correspondentes continuam acessíveis por endereço direto quando necessário (uso
+interno e compatibilidade), mas não fazem parte da navegação principal. O menu atual reúne: Painel, Animais,
+Rebanho, Manejo, Alertas, Identificação, Propriedade e câmeras, Câmera simulada e Saúde simulada.</p>
+
+<figure>
+  <img src="prints/06-animais.jpg" alt="Cadastro de animais">
+  <figcaption>Figura 2 — Cadastro de animais com a nova identidade visual. Fonte: captura de tela do protótipo.</figcaption>
+</figure>
+
+<h1>6. Alertas offline na própria aba Alertas</h1>
+<p>Antes, os pacotes para uso sem internet ficavam em uma página separada (“Alertas baixados”). Agora a
+própria aba <strong>Alertas</strong> funciona offline: com conexão, um serviço em segundo plano
+(<em>service worker</em> e armazenamento <em>IndexedDB</em> no navegador) baixa automaticamente um
+<strong>pacote por alerta pendente</strong>, e a seção “Alertas neste aparelho — funciona offline” mostra
+esses pacotes mesmo sem internet.</p>
+<p>Cada pacote reúne tudo o que o produtor precisa no campo:</p>
+<ul>
+  <li><strong>Ficha completa do boi</strong> do alerta, quando há animal associado: nome, identificação, raça,
+  sexo, nascimento, observações, total de ocorrências do arquivo e os últimos manejos (vacinação, tratamento
+  ou pesagem, com data, produto e peso);</li>
+  <li><strong>Foto do que foi detectado</strong> — a imagem de câmera ou o quadro do vídeo que gerou o alerta;</li>
+  <li><strong>Vídeo do momento do alerta</strong>, quando o alerta nasceu de um vídeo: o clipe é baixado
+  automaticamente até o limite de 20 MB; vídeos maiores ficam apenas referenciados, com aviso na tela;</li>
+  <li><strong>Fotos de referência</strong> do animal (até quatro), usadas na comparação;</li>
+  <li>local (setor e câmera), data e descrição do alerta, com validade de sete dias ou fixação manual
+  (“Manter offline”).</li>
+</ul>
+<p>Um pacote com imagem indisponível no servidor (por exemplo, imagem de simulação ainda não gerada) não
+interrompe mais a sincronização dos demais: ele é apenas contabilizado como indisponível.</p>
+
+<figure>
+  <img src="prints/02-alertas.jpg" alt="Seção de alertas offline sincronizados no aparelho">
+  <figcaption>Figura 3 — Aba Alertas: sincronização automática concluída (14 alertas no aparelho, 10 com ficha
+  e referências). Fonte: captura de tela do protótipo.</figcaption>
+</figure>
+
+<figure>
+  <img src="prints/03-alertas-offline.jpg" alt="Cartão de alerta offline com foto detectada">
+  <figcaption>Figura 4 — Cartão de alerta disponível offline, com a foto do que foi detectado.
+  Fonte: captura de tela do protótipo.</figcaption>
+</figure>
+
+<figure>
+  <img src="prints/04-ficha-boi.jpg" alt="Ficha do boi dentro do pacote offline do alerta">
+  <figcaption>Figura 5 — Ficha do boi exibida no pacote offline: identificação, raça, sexo, nascimento,
+  histórico de ocorrências, último manejo e fotos de referência. Fonte: captura de tela do protótipo.</figcaption>
+</figure>
+
+<h1>7. Comparação no aparelho e criação de alerta</h1>
+<p>No pacote, o produtor toca em <strong>“Tirar foto e comparar”</strong> ou <strong>“Escolher foto”</strong>,
+fotografa o boi encontrado no setor indicado e a inteligência artificial compara a imagem, <em>no próprio
+aparelho e sem internet</em>, com as fotos de referência daquele animal. O modelo executado no navegador
+(YOLO11n em ONNX/WebAssembly) primeiro localiza o bovino na foto e depois calcula um descritor visual para
+comparar com os descritores das referências.</p>
+<p>O resultado é apresentado com prudência: “possível correspondência” ou “correspondência não confirmada”,
+sempre pedindo a conferência humana — o sistema <strong>não afirma a identidade</strong> apenas pela comparação
+visual. Em seguida, o produtor pode anotar uma observação e tocar em criar o alerta (“É este boi — criar
+alerta” ou “Criar alerta mesmo assim”, quando ele reconhece o animal mesmo sem match confirmado). O alerta e
+a foto enviada ficam salvos numa fila no aparelho e são <strong>enviados automaticamente</strong> assim que a
+conexão volta; no servidor, viram uma ocorrência pendente com a foto anexada, pronta para conferência na aba
+Alertas e no histórico de manejo.</p>
+
+<figure>
+  <img src="prints/05-comparacao.jpg" alt="Comparar: é este boi do alerta">
+  <figcaption>Figura 6 — Comparação no aparelho: botões de foto, campo de observação do produtor e criação do
+  alerta após a análise. Fonte: captura de tela do protótipo.</figcaption>
+</figure>
+
+<p><strong>Fluxo completo de campo:</strong> (1) a câmera registra e o servidor gera o alerta; (2) com conexão,
+o pacote é sincronizado no celular; (3) sem internet, o produtor abre Alertas, consulta a ficha, a foto e o
+vídeo e vai ao setor; (4) ele fotografa o boi e compara; (5) cria o alerta, que fica salvo no aparelho;
+(6) ao retornar a conexão, o alerta é enviado sozinho e aparece como pendente para conferência.</p>
+
+<h1>8. Propriedade, setores e câmeras</h1>
+<p>A tela de Propriedade e câmeras concentra o cadastro da fazenda, dos setores (pastagens, curral,
+bebedouros) e das câmeras instaladas em cada setor, além da importação de imagens e da câmera simulada por
+vídeo gravado, cujos quadros são analisados em intervalos e geram alertas quando há possíveis bovinos.
+Ainda não há transmissão contínua de câmera IP real.</p>
+
+<figure>
+  <img src="prints/07-propriedade.jpg" alt="Propriedade e câmeras">
+  <figcaption>Figura 7 — Propriedade e câmeras: dados da fazenda fictícia de demonstração.
+  Fonte: captura de tela do protótipo.</figcaption>
+</figure>
+
+<h1>9. Arquitetura e tecnologias</h1>
+<table>
+  <tr><th style="width:28%">Camada/componente</th><th>Tecnologia e papel</th></tr>
+  <tr><td>Servidor local</td><td>PHP 8 com SQLite (PDO): cadastro de animais, manejos, ocorrências, setores,
+  câmeras, alertas e configurações; armazenamento local dos dados da propriedade.</td></tr>
+  <tr><td>Análise no servidor</td><td>Python com modelo de detecção de bovinos em imagens importadas e quadros
+  de vídeo gravado; gera alertas de conferência (contagem pode errar).</td></tr>
+  <tr><td>Interface (PWA)</td><td>HTML, CSS e JavaScript, sem fontes ou recursos externos; instalável e
+  preparada para uso offline com <em>service worker</em> (cache da interface e do modelo).</td></tr>
+  <tr><td>Pacotes offline</td><td>IndexedDB no aparelho: ficha do animal, fotos, vídeos (até 20 MB) e
+  referências de cada alerta; validade de 7 dias ou fixação manual.</td></tr>
+  <tr><td>Comparação no aparelho</td><td>ONNX Runtime Web (WebAssembly) executando YOLO11n exportado:
+  detecção do bovino na foto e descritor visual para comparar com as referências.</td></tr>
+  <tr><td>Sincronização</td><td>API JSON do servidor: pacotes de alerta (<em>alertas_offline</em>) e envio da
+  fila de registros criados no campo (<em>offline</em>), com proteção contra duplicidade por identificador.</td></tr>
+</table>
+<p>O desenho em duas partes permanece o proposto originalmente: um computador local na propriedade processa
+câmeras e guarda os dados; o celular do produtor recebe os pacotes quando há comunicação e permite consultar
+e comparar no campo, inclusive sem internet.</p>
+
+<h1>10. Dados fictícios utilizados nos testes</h1>
+<p>Para exercitar as telas, foi inserida uma massa de dados <strong>fictícia de demonstração</strong> (“Fazenda
+Boa Vista”, Marabá/PA) — não são dados de nenhuma propriedade real:</p>
+<table>
+  <tr><th style="width:52%">Item fictício</th><th>Quantidade</th></tr>
+  <tr><td>Total do rebanho informado</td><td>120 cabeças</td></tr>
+  <tr><td>Animais cadastrados (BOI-001 a BOI-086)</td><td>86 (57 com foto de referência gerada)</td></tr>
+  <tr><td>Manejos registrados</td><td>86 — 52 vacinações, 22 tratamentos, 12 pesagens</td></tr>
+  <tr><td>Ocorrências</td><td>30 — 9 pendentes e 21 verificadas</td></tr>
+  <tr><td>Setores / câmeras / imagens importadas</td><td>3 / 3 / 20 (Pasto Norte 12, Curral 5, Bebedouro Sul 3)</td></tr>
+  <tr><td>Alertas pendentes ao final dos testes</td><td>16 — incluindo 1 criado pela comparação no aparelho</td></tr>
+</table>
+<p class="nota">As “fotos” de animais e câmeras exibidas nas capturas são imagens ilustrativas geradas
+automaticamente para a demonstração, não fotografias reais de bovinos. Os dados completos de demonstração
+podem ser removidos do banco a qualquer momento.</p>
+
+<h1>11. Testes realizados e resultados</h1>
+<table>
+  <tr><th style="width:34%">Verificação</th><th style="width:18%">Resultado</th><th>O que foi observado</th></tr>
+  <tr><td>Sintaxe do código</td><td>Aprovado</td><td><em>Lint</em> do PHP em todos os arquivos de
+  <em>public/</em> e <em>src/</em> sem erros; <em>node --check</em> nos JavaScripts alterados.</td></tr>
+  <tr><td>Páginas do sistema</td><td>Aprovado</td><td>Resposta HTTP 200 e título “VisãoPecuaria” em painel,
+  animais, alertas, manejo, propriedade, identificação, câmera simulada, saúde simulada, rebanho,
+  configurações e alertas offline.</td></tr>
+  <tr><td>Menu e identidade</td><td>Aprovado</td><td>Sidebar sem “Analisar foto com IA” e sem “Modo offline”;
+  marca VisãoPecuaria no painel, no card de alertas e nos títulos.</td></tr>
+  <tr><td>Pacotes offline (API)</td><td>Aprovado com ressalva</td><td>16 pacotes gerados; 14 sincronizaram no
+  aparelho (10 com ficha e referências). Os 2 pacotes de simulação dependem de imagens sintéticas que não
+  acompanham esta cópia do projeto e ficaram como indisponíveis, sem travar os demais.</td></tr>
+  <tr><td>Criação de alerta pela comparação</td><td>Aprovado</td><td>Envio simulado de uma foto comparada
+  (tipo <em>alerta-foto</em> à API de sincronização) criou a ocorrência pendente do BOI-001 com a foto
+  anexada, visível no pacote seguinte.</td></tr>
+  <tr><td>Interface no navegador</td><td>Aprovado</td><td>Seção offline renderizou os cartões com ficha do boi,
+  foto detectada e botões de comparação; o botão de criar alerta só aparece após a análise (corrigido um
+  conflito de estilo CSS que o exibia antes da comparação).</td></tr>
+</table>
+<p class="nota">A comparação visual com fotografia real de bovino não pôde ser exercitada de ponta a ponta
+neste ambiente: as imagens de demonstração são ilustrações geradas, e o motor de comparação exige um bovino
+real na foto. O caminho de criação de alerta foi validado pela API de sincronização.</p>
+
+<h1>12. Limitações atuais</h1>
+<ul>
+  <li><strong>Comparação experimental:</strong> o limiar de similaridade visual não foi validado com fotografias
+  reais de animais conhecidos; ângulo, luz e obstruções podem causar não correspondência ou correspondência
+  indevida. A decisão final é sempre do produtor.</li>
+  <li><strong>Ferimentos apenas em laboratório:</strong> os modelos de lesão/aquecimento são treinados em
+  padrões sintéticos e <strong>não</strong> detectam ferimento, febre ou manqueira em animais reais; nesta
+  cópia, os arquivos de exemplos sintéticos nem acompanham o projeto.</li>
+  <li><strong>Câmeras não transmitem ao vivo:</strong> as imagens são importadas ou extraídas de vídeo gravado
+  (câmera simulada); ainda não há câmera IP contínua nem rastreamento individual em vídeo.</li>
+  <li><strong>Vídeo offline com limite:</strong> clipes maiores que 20 MB não são baixados automaticamente
+  para o aparelho (foto/quadro e metadados continuam disponíveis).</li>
+  <li><strong>Câmera do celular:</strong> abrir a câmera pelo navegador exige HTTPS (ou <em>localhost</em>);
+  tocar foto pela galeria funciona em HTTP na rede local.</li>
+  <li><strong>Uso local sem autenticação:</strong> o protótipo não possui login e deve ser usado apenas na
+  rede local confiável da propriedade.</li>
+  <li><strong>Atualização do aplicativo instalado:</strong> após mudanças, o navegador pode servir a
+  interface anterior até atualizar o <em>service worker</em>; recarregar a página resolve.</li>
+</ul>
+
+<h1>13. Próximos passos</h1>
+<ol>
+  <li>Gerar/restaurar o conjunto de imagens sintéticas do laboratório de saúde e manter os alertas de
+  simulação claramente identificados.</li>
+  <li>Coletar, com autorização, fotografias reais de animais de identidade conhecida, em ângulos e condições
+  variados, e validar a comparação offline (taxas de acerto, recusa e confusão entre indivíduos).</li>
+  <li>Treinar e validar — com apoio de profissionais da área — um modelo para possíveis ferimentos visíveis,
+  avaliado em imagens não usadas no treinamento.</li>
+  <li>Testar a operação completa em propriedade real: cobertura de câmeras, comunicação, bateria,
+  armazenamento e o tempo de sincronização dos pacotes e dos alertas criados no campo.</li>
+  <li>Estudar a transmissão de câmera IP e o agrupamento automático de passagens em fichas provisórias,
+  sempre com conferência humana.</li>
+</ol>
+
+<h1>Conclusão</h1>
+<p>O VisãoPecuaria evoluiu do AgroVigia com nova identidade e, principalmente, com o fluxo de alertas
+reorganizado para a realidade do campo: o produtor abre a aba Alertas, e ela funciona — com ficha do boi,
+foto, vídeo e referências já sincronizados no aparelho. No pasto, ele fotografa o animal, compara na hora e
+cria o alerta, que sobe automaticamente quando a conexão volta. A implantação gradual, com equipamentos
+acessíveis e operação local, é mantida; reconhecimento individual automático e análise de ferimentos seguem
+como objetivos de pesquisa, dependentes de dados reais e de validação antes de qualquer uso confiável.</p>
+
+</body>
+</html>
